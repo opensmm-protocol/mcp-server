@@ -8,6 +8,15 @@
 
 ## Run a node in 3 commands
 
+One command, no clone (needs git and Node.js >= 22.18); installs from GitHub:
+
+```
+npx -y github:opensmm-protocol/mcp-server#develop gateway --port 8080
+```
+
+`#develop` is the development branch; `main` gets this install route with the
+next release. Or run it from a checkout:
+
 ```
 git clone https://github.com/opensmm-protocol/mcp-server.git && cd mcp-server
 npm ci
@@ -25,7 +34,7 @@ Guides on opensmm.dev:
 
 ## Key facts for agents
 
-- Install: from source — `git clone https://github.com/opensmm-protocol/mcp-server.git && cd mcp-server && npm ci && npm run gateway` (REST /v0 + MCP /mcp on :8080, Node.js >= 22.18, no API key needed); Docker from the same checkout — `git clone https://github.com/opensmm-protocol/mcp-server.git && cd mcp-server && docker build -t opensmm-gateway . && docker run -d --name opensmm -p 127.0.0.1:8080:8080 -v opensmm-data:/data opensmm-gateway`. No npm package and no public image exist, none is planned: a node is installed from the checkout. The MCP stdio server alone is also available as an `.mcpb` bundle (see «MCP Registry» under Docs). No public remote endpoint yet: run the node locally.
+- Install: one command from GitHub — `npx -y github:opensmm-protocol/mcp-server#develop gateway --port 8080`; from source — `git clone https://github.com/opensmm-protocol/mcp-server.git && cd mcp-server && npm ci && npm run gateway` (REST /v0 + MCP /mcp on :8080, Node.js >= 22.18, no API key needed); Docker from the same checkout — `git clone https://github.com/opensmm-protocol/mcp-server.git && cd mcp-server && docker build -t opensmm-gateway . && docker run -d --name opensmm -p 127.0.0.1:8080:8080 -v opensmm-data:/data opensmm-gateway`. No npm package and no public image exist, none is planned: a node is installed from this repository (npx from GitHub or a checkout). The MCP stdio server alone is also available as an `.mcpb` bundle (see «MCP Registry» under Docs). No public remote endpoint yet: run the node locally.
 - Public node without a domain (quick tunnel): expose local node with Cloudflare quick tunnel and verify with `npm run verify:node -- <https-url>` — docs/NODES.md («Public URL without a custom domain»).
 - Protocol version: 0.1.0, URL prefix /v0.
 - One rule: the same operation via REST and MCP yields the same domain

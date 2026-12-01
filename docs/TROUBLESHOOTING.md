@@ -62,8 +62,9 @@ nvm install 22.18.0 && nvm use 22.18.0
 fnm use 22.18.0
 ```
 
-Alternatively, if building the distributed package with `npm run build`, run
-the compiled JS entrypoint from `dist/` or `bin/opensmm.mjs`.
+Alternatively, after building with `npm run build`, run the compiled JS
+entrypoint `node dist/adapters/inbound/gateway.js` (in a checkout,
+`bin/opensmm.mjs` runs the TypeScript sources in `src/`).
 
 
 ## 2. Port already in use (`EADDRINUSE`, `--port 0`)

@@ -18,9 +18,9 @@ sudo -u opensmm git clone https://github.com/opensmm-protocol/mcp-server.git /op
 cd /opt/opensmm/mcp-server && sudo -u opensmm npm ci
 ```
 
-`npm ci` installs the runtime dependencies; no build step is needed — the node
-runs the TypeScript sources directly on Node 22.18+, and `dist/` is used when it
-exists.
+`npm ci` installs the dependencies and builds `dist/` (the `prepare` script);
+no manual build step is needed. From a checkout the node runs the TypeScript
+sources in `src/` directly on Node 22.18+, not `dist/`.
 
 ## 2. Environment file
 

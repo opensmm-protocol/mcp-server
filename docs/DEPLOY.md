@@ -18,8 +18,11 @@ npm ci
 PORT=8080 OPENSMM_STATE_FILE=./opensmm-state.json npm run gateway
 ```
 
-There is no npm package and no public image: a checkout of this repository is
-the install source, and both routes below build the node from it.
+There is no npm package and no public image: this repository is the install
+source. Without a clone, `npx` installs from GitHub (needs git):
+`npx -y github:opensmm-protocol/mcp-server#develop gateway --port 8080`
+(`main` gets this route with the next release). Both routes below build the
+node from a checkout.
 Every variable is commented in
 `.env.example`. To publish the node to agents, put TLS in front (section
 «TLS + public endpoint (Caddy)» below) and set `OPENSMM_PROVIDER_PAYOUT`,
