@@ -19,6 +19,16 @@ zero-code registration, including a copy-paste prompt for your AI assistant.
 
 ## Run a node in 3 commands
 
+One command, no clone (needs git and Node.js ≥ 22.18). npm installs the code
+straight from GitHub and builds it:
+
+```bash
+npx -y github:opensmm-protocol/mcp-server#develop gateway --port 8080
+```
+
+`#develop` is the development branch; `main` gets this install route with the
+next release. Or run it from a checkout:
+
 ```bash
 git clone https://github.com/opensmm-protocol/mcp-server.git && cd mcp-server
 npm ci
@@ -88,8 +98,9 @@ Execution providers        ← SMM API v2 panels, native providers, ...
 
 ## Run a node from source in 5 minutes
 
-A node is installed from a checkout of this repository. With Node.js
-≥ 22.18 that is all you need; the Docker one-liner right below builds the same
+A node is installed from this repository: with the one `npx` command in
+«Run a node in 3 commands» above, or from a checkout as below. With Node.js
+≥ 22.18 that is all you need for the checkout; the Docker one-liner right below builds the same
 node from the same checkout. No local Node.js, Docker or domain? Open the repo
 in GitHub Codespaces — the devcontainer installs dependencies and forwards
 port 8080: [`docs/CODESPACES.md`](./docs/CODESPACES.md).
@@ -151,10 +162,13 @@ Need a public URL without setting up a domain or Caddy first? See
 ## Install routes: from source, and Docker from the same source
 
 There is no npm package and no public container image for this gateway, and
-none is planned — a node is installed from this repository. Two equivalent
+none is planned — a node is installed from this repository. Three equivalent
 routes start the same node (same REST `/v0`, same MCP `/mcp`, same mock
 catalog):
 
+- **npx from GitHub** —
+  `npx -y github:opensmm-protocol/mcp-server#develop gateway --port 8080`, no
+  clone.
 - **From source** — the `git clone … && npm run gateway` block above.
 - **Docker** — one command, from zero (nothing checked out yet); Docker builds
   the image from the same sources:
@@ -246,8 +260,8 @@ checkout:
 }
 ```
 
-(run `npm run build` once in the checkout — the entry point runs `dist/`,
-because Node refuses TypeScript type stripping inside `node_modules`).
+(run `npm ci` once in the checkout — the entry point runs the TypeScript
+sources in `src/` directly, so no rebuild is needed after an update).
 This config points at a checkout. To run the MCP server without a clone, use
 the `.mcpb` bundle — see [How agents find us](#how-agents-find-us).
 
@@ -421,8 +435,8 @@ Four entry points, all of them lead to the same server code:
 - **MCP Registry** — the official registry lists
   `io.github.opensmm-protocol/mcp-server`; its package is an MCP Bundle
   (`.mcpb`) attached to the GitHub Release (see below).
-- **Source checkout** — `git clone … && npm ci && npm run gateway` (or the
-  Docker one-liner above). This is the way to run a node.
+- **Run a node** — `git clone … && npm ci && npm run gateway`, the `npx`
+  command or the Docker one-liner above.
 - **`llms.txt`** — [`llms.txt`](./llms.txt) is the compact machine-readable
   summary of the protocol, the tools and the docs.
 - **Website** — <https://opensmm.dev> for the human-facing view of the same

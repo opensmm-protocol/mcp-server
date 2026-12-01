@@ -8,7 +8,9 @@ FROM node:24-trixie-slim@sha256:af02d57b57719b9657a45199a79264a9437940cd55b3c7b3
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci
+# --ignore-scripts: the `prepare` build hook needs the sources, which are not
+# copied yet (and no dependency has an install script).
+RUN npm ci --ignore-scripts
 
 COPY tsconfig.json tsconfig.build.json ./
 COPY src ./src
@@ -16,7 +18,7 @@ RUN npm run build
 
 # Production deps are installed here: the distroless runtime has no shell or npm.
 FROM build AS deps
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
 # /data is created here (no RUN in the runtime stage); copied with nonroot ownership.
 RUN mkdir -p /data
