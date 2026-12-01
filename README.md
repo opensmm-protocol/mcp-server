@@ -100,8 +100,8 @@ Execution providers        ← SMM API v2 panels, native providers, ...
 
 A node is installed from this repository: with the one `npx` command in
 «Run a node in 3 commands» above, or from a checkout as below. With Node.js
-≥ 22.18 that is all you need for the checkout; the Docker one-liner right below builds the same
-node from the same checkout. No local Node.js, Docker or domain? Open the repo
+≥ 22.18 that is all you need for the checkout; the Docker one-liner right below
+builds the same node from the same checkout. No local Node.js, Docker or domain? Open the repo
 in GitHub Codespaces — the devcontainer installs dependencies and forwards
 port 8080: [`docs/CODESPACES.md`](./docs/CODESPACES.md).
 
