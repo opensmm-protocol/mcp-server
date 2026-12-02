@@ -1,19 +1,21 @@
 #!/usr/bin/env node
 /**
- * OpenSMM entry point for a source checkout and the `.mcpb` bundle.
- * Requires Node.js >= 22.18. From a checkout, after `npm ci`:
+ * OpenSMM entry point for a source checkout, an install from git and the
+ * `.mcpb` bundle. Requires Node.js >= 22.18. From a checkout, after `npm ci`:
  *
  *   node bin/opensmm.mjs                  MCP server over stdio (default)
  *   node bin/opensmm.mjs gateway ...      one node: REST /v0 + MCP /mcp
  *   node bin/opensmm.mjs doctor ...       pre-onboarding panel check
  *
- * Modules come from `dist/` (built by `npm run build`, wired into `prepack`):
- * Node refuses native TypeScript type stripping for files under node_modules,
- * so the shipped entry point must be plain JS. A source checkout without a
- * build falls back to `src/`, where Node 22.18+ runs the TypeScript directly.
+ * A source checkout runs `src/`, where Node 22.18+ runs the TypeScript
+ * directly, so an edit needs no rebuild. Everything else runs `dist/` (built by
+ * `npm run build`, wired into `prepare`): Node refuses native TypeScript type
+ * stripping for files under node_modules (an install from git or a packed
+ * tarball), and the images and the `.mcpb` bundle ship no `src/`.
  */
 import { existsSync } from "node:fs";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const USAGE = `Usage: node bin/opensmm.mjs [command]
 
@@ -46,9 +48,10 @@ the built-in mock catalog. Docs: docs/DEPLOY.md («Run a node in 5 minutes»).
 class UsageError extends Error {}
 
 async function loadModule(relative) {
-  const dist = fileURLToPath(new URL(`../dist/${relative}.js`, import.meta.url));
-  if (existsSync(dist)) return import(pathToFileURL(dist).href);
-  return import(new URL(`../src/${relative}.ts`, import.meta.url).href);
+  const source = new URL(`../src/${relative}.ts`, import.meta.url);
+  const file = fileURLToPath(source);
+  if (!file.split(sep).includes("node_modules") && existsSync(file)) return import(source.href);
+  return import(new URL(`../dist/${relative}.js`, import.meta.url).href);
 }
 
 function parseGatewayArgs(args) {

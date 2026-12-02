@@ -45,6 +45,34 @@ jobs:
       - name: Check English only (no Cyrillic in tracked files)
         run: node scripts/check-english.mjs
 
+      # ZHC-1484: `npx github:...` installs under node_modules, where only a
+      # built `dist/` can run. Same route here: this commit, from git, in an
+      # empty directory with an empty npm cache.
+      - name: Install from git and boot a node
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          cd "$work"
+          npm_config_cache=$(mktemp -d) setsid npx -y "git+file://${GITHUB_WORKSPACE}#${GITHUB_SHA}" gateway --port 0 > node.log 2>&1 &
+          pid=$!
+          trap 'kill -- "-$pid" 2>/dev/null || true; cat "$work/node.log"' EXIT
+          port=
+          for _ in $(seq 180); do
+            # The port comes from the log of this very node.
+            port=$(sed -n 's|.*listening on http://localhost:\([0-9]*\).*|\1|p' node.log)
+            [ -n "$port" ] && break
+            kill -0 "$pid"
+            sleep 1
+          done
+          url="http://127.0.0.1:${port:?the node did not report a port}"
+          curl -sSf -o /dev/null "$url/health"
+          curl -sSf -o /dev/null "$url/v0/services"
+          curl -sSf -X POST "$url/mcp" \
+            -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
+            | grep -q '"serverInfo"'
+
   container:
     name: Build image and run container smoke test
     runs-on: ubuntu-latest
