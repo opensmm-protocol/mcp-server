@@ -25,6 +25,29 @@ export type RateLimitDecision =
   | { allowed: true }
   | { allowed: false; retryAfterSeconds: number };
 
+/** `OPENSMM_TRUST_PROXY=1` means the node sits behind its own reverse proxy. */
+export function trustProxyFromEnv(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env[TRUST_PROXY_ENV] === "1";
+}
+
+/**
+ * Client IP shared by the limiter and the access log: the socket peer, or the
+ * first `x-forwarded-for` hop when the node trusts its own proxy. Only the
+ * proxy may set that header — otherwise a client spoofs its own identity.
+ */
+export function clientIp(req: IncomingMessage, trustProxy: boolean): string {
+  if (trustProxy) {
+    const forwarded = req.headers["x-forwarded-for"];
+    const first = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+    const hop = first?.split(",")[0]?.trim();
+    if (hop) return hop;
+  }
+  const peer = req.socket.remoteAddress ?? "unknown";
+  // A dual-stack listener reports IPv4 peers as ::ffff:a.b.c.d; the log and the
+  // limiter key on the plain address, so the metric reads as one client.
+  return peer.startsWith("::ffff:") ? peer.slice("::ffff:".length) : peer;
+}
+
 export interface RateLimitOptions {
   /** Requests allowed per window; 0 disables the limit. */
   limitPerMin: number;
@@ -85,7 +108,7 @@ export class PerIpRateLimiter {
    * Returns false when the caller must stop handling the request.
    */
   enforce(req: IncomingMessage, res: ServerResponse): boolean {
-    const decision = this.check(this.clientIp(req));
+    const decision = this.check(clientIp(req, this.trustProxy));
     if (decision.allowed) return true;
     const payload = JSON.stringify(
       new OpenSmmError("RATE_LIMITED", "too many requests from this IP", {
@@ -102,16 +125,6 @@ export class PerIpRateLimiter {
     });
     res.end(payload);
     return false;
-  }
-
-  private clientIp(req: IncomingMessage): string {
-    if (this.trustProxy) {
-      const forwarded = req.headers["x-forwarded-for"];
-      const first = Array.isArray(forwarded) ? forwarded[0] : forwarded;
-      const hop = first?.split(",")[0]?.trim();
-      if (hop) return hop;
-    }
-    return req.socket.remoteAddress ?? "unknown";
   }
 
   /** Drop keys whose window closed: an IP spray must not grow the map forever. */
@@ -137,6 +150,6 @@ export function rateLimitPerMinFromEnv(env: NodeJS.ProcessEnv = process.env): nu
 export function createRateLimiterFromEnv(env: NodeJS.ProcessEnv = process.env): PerIpRateLimiter {
   return new PerIpRateLimiter({
     limitPerMin: rateLimitPerMinFromEnv(env),
-    trustProxy: env[TRUST_PROXY_ENV] === "1",
+    trustProxy: trustProxyFromEnv(env),
   });
 }
