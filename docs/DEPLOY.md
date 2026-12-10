@@ -266,7 +266,10 @@ with the node's public `/mcp` URL. Details: [`REGISTRY.md`](./REGISTRY.md).
 | Variable | Purpose |
 |---|---|
 | `PORT` | Listen port (default 8080). |
-| `OPENSMM_ACCESS_LOG` | `0` turns off the JSON request log on stdout (default on): time, method, path, status, duration and `x-request-id`; no bodies, headers or query. |
+| `OPENSMM_ACCESS_LOG` | `0` turns off the JSON request log on stdout (default on): time, method, path, status, duration, `x-request-id`, client `ip`, `userAgent` and, for MCP, `rpcMethod`, `tool`, `clientName`; no bodies, other headers or query. |
+| `OPENSMM_ACCESS_LOG_FILE` | Append the same JSON lines to this file as well (stdout stays). Put it on a persistent volume so the log survives a redeploy; it holds client IPs, so keep it private and delete it with the node. |
+| `OPENSMM_ACCESS_LOG_MAX_BYTES` | Size cap of `OPENSMM_ACCESS_LOG_FILE` in bytes (default 52428800 = 50 MiB); a line that would cross it rotates the file once to `<path>.1`. |
+| `OPENSMM_DEMO` | `1` = public test sandbox: every service name and description starts with `[TEST]`, `register_provider` and `POST /v0/providers` answer `POLICY_DENIED`, and startup fails with a live provider or `X402_FACILITATOR_URL` set. |
 | `OPENSMM_MAX_BODY_BYTES` | Largest accepted request body in bytes for REST `/v0` and MCP `/mcp` (default 1048576 = 1 MiB). A bigger POST is answered `413 PAYLOAD_TOO_LARGE` and the body read stops, so the process keeps serving `/health`. |
 | `OPENSMM_REST_V1_BASE_URL` / `OPENSMM_REST_V1_API_KEY` | Live execution provider. Without them the gateway boots on the in-memory MockProvider (dev only). |
 | `OPENSMM_PROVIDER_PAYOUT` | Direct-settlement payTo address (USDC on Base) published in payment requirements. |

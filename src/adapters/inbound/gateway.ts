@@ -42,6 +42,9 @@ Default state file:
 Environment variables (.env.example):
   PORT                            Listen port for the combined node (REST /v0 and MCP /mcp). Default 8080.
   OPENSMM_ACCESS_LOG              JSON request log on stdout: 0 turns it off (default 1). One line per request, no bodies, headers or query.
+  OPENSMM_ACCESS_LOG_FILE         Append the same JSON lines to this file as well (stdout stays); unset = stdout only. The file holds client IPs.
+  OPENSMM_ACCESS_LOG_MAX_BYTES    Size cap of that file in bytes (default: 52428800 = 50 MiB); it rotates once to <file>.1 and starts over.
+  OPENSMM_DEMO                    Set to 1 for the public test sandbox: [TEST] on every service name and description, provider registration refused; refuses a live provider or X402_FACILITATOR_URL at startup.
   OPENSMM_MAX_BODY_BYTES          Largest accepted request body, bytes, for REST /v0 and MCP /mcp (default: 1048576 = 1 MiB).
                                   A bigger POST is answered 413 and the body read stops; the node keeps serving.
   OPENSMM_STATE_FILE              Path to the JSON state snapshot (default: /data/opensmm-state.json; unset = in-memory only).

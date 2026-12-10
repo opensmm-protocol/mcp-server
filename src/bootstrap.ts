@@ -20,6 +20,11 @@
  *                                (README «Public MVP»); when set it replaces
  *                                the dev seed / live sync as the served
  *                                catalog and disables background sync
+ *   OPENSMM_DEMO=1             — public test sandbox: every service name and
+ *                                description is prefixed [TEST], provider
+ *                                self-registration is refused, and startup
+ *                                fails when a live provider or an x402
+ *                                facilitator is configured
  *
  * x402 payment rail (when X402_FACILITATOR_URL is set, replaces the dev-only
  * mock rail — see docs/X402_TESTNET.md):
@@ -49,6 +54,14 @@ import {
   loadCuratedCatalog,
   type LoadedCuratedCatalog,
 } from "./core/curated-catalog.ts";
+import { TestCatalog } from "./core/demo.ts";
+
+export const DEMO_ENV = "OPENSMM_DEMO";
+
+/** OPENSMM_DEMO=1: the node is a public test sandbox, not a market. */
+export function demoEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env[DEMO_ENV] === "1";
+}
 
 export interface DevStack {
   core: OpenSmmCore;
@@ -187,15 +200,20 @@ function curatedCatalogFromEnv(allowExamples: boolean): LoadedCuratedCatalog | u
 function buildMockStack(
   payments: Pick<CoreOptions, "paymentMethods" | "rails">,
   curated?: LoadedCuratedCatalog,
+  demo = false,
 ): DevStack {
   const provider = new MockProvider();
   assertCuratedProviders(curated, [provider.providerId]);
-  const catalog =
+  const served =
     curated?.catalog ?? new InMemoryCatalog(mockCatalogEntries, MOCK_CATALOG_VERSION);
+  // The label sits on the catalog both transports read: no service can be
+  // served in demo mode without [TEST] on its name and description.
+  const catalog = demo ? new TestCatalog(served) : served;
   const core = new OpenSmmCore({
     catalog,
     providers: [provider],
     ...payments,
+    ...(demo ? { demo: true } : {}),
     ...coreOptionsFromEnv(),
   });
   // The mock stack is for local dev and tests: supervisor exists but is not started.
@@ -210,14 +228,26 @@ function buildMockStack(
   return { core, provider, supervisor };
 }
 
-export function createDevStack(): DevStack {
-  return buildMockStack({ paymentMethods: ["mock"] });
+export function createDevStack(demo = false): DevStack {
+  return buildMockStack({ paymentMethods: ["mock"] }, undefined, demo);
 }
 
 export async function createStackFromEnv(
   overrides: Partial<CoreOptions> = {},
   options: StackOptions = {},
 ): Promise<Stack> {
+  const demo = demoEnabled();
+  // A demo node must never look like real supply: no live provider, no rails.
+  if (demo) {
+    if (process.env.OPENSMM_REST_V1_BASE_URL || process.env.OPENSMM_REST_V1_API_KEY) {
+      throw new Error(
+        `${DEMO_ENV}=1 refuses a live provider: unset OPENSMM_REST_V1_BASE_URL and OPENSMM_REST_V1_API_KEY`,
+      );
+    }
+    if (process.env.X402_FACILITATOR_URL) {
+      throw new Error(`${DEMO_ENV}=1 refuses X402_FACILITATOR_URL: the demo node takes no payments`);
+    }
+  }
   const baseUrl = process.env.OPENSMM_REST_V1_BASE_URL;
   const apiKey = process.env.OPENSMM_REST_V1_API_KEY;
   // Example records are allowed only while no live provider is configured.
@@ -225,12 +255,12 @@ export async function createStackFromEnv(
   if (!baseUrl || !apiKey) {
     const payments = paymentsFromEnv();
     if (!payments.rails && !curated) {
-      const dev = createDevStack();
+      const dev = createDevStack(demo);
       const stateFile = await attachPersistence(dev.core, options);
       return { ...dev, ...(stateFile ? { stateFile } : {}) };
     }
     // Mock provider + real x402 payments: the testnet settlement shape.
-    const stack = buildMockStack(payments, curated);
+    const stack = buildMockStack(payments, curated, demo);
     const stateFile = await attachPersistence(stack.core, options);
     return { ...stack, ...(stateFile ? { stateFile } : {}) };
   }

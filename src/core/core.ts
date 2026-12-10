@@ -179,6 +179,11 @@ export interface CoreOptions {
   providerInfo?: Record<string, { displayName?: string; publiclyListed?: boolean; payoutAddress?: string }>;
   /** Enables the registerProvider command (spec/v0 §10). */
   providerFactory?: ProviderFactory;
+  /**
+   * Demo sandbox (OPENSMM_DEMO=1): provider self-registration is refused, so a
+   * stranger cannot add services or endpoints to the public test node.
+   */
+  demo?: boolean;
   /** SSRF guard options for provider registration (allowPrivate is dev-only). */
   ssrf?: SsrfGuardOptions;
   /** Gateway-measured provider metrics (spec/v0 §9). A shared default is created when omitted. */
@@ -219,6 +224,7 @@ export class OpenSmmCore {
   private readonly paymentMethods: PaymentMethod[];
   private readonly rails = new Map<PaymentMethod, PaymentRail>();
   private readonly providerFactory?: ProviderFactory;
+  private readonly demo: boolean;
   private readonly ssrf: SsrfGuardOptions;
   private readonly quoteTtlMs: number;
   readonly metrics: MetricsRecorder;
@@ -255,6 +261,7 @@ export class OpenSmmCore {
       this.rails.set(rail.method, rail);
     }
     if (options.providerFactory) this.providerFactory = options.providerFactory;
+    this.demo = options.demo ?? false;
     this.ssrf = options.ssrf ?? {};
     this.metrics = options.metrics ?? new MetricsRecorder();
     this.retentionCheckMs = options.retentionCheckMs ?? 7 * 24 * 60 * 60 * 1000;
@@ -316,6 +323,13 @@ export class OpenSmmCore {
    * existing node without duplicating it.
    */
   async registerProvider(input: RegisterProviderInput): Promise<RegisterProviderResult> {
+    // One choke point for both transports: a demo node is a fixed sandbox.
+    if (this.demo) {
+      throw new OpenSmmError(
+        "POLICY_DENIED",
+        "provider registration is disabled on this demo node",
+      );
+    }
     if (!this.providerFactory) {
       throw new OpenSmmError("POLICY_DENIED", "provider registration is not enabled on this gateway");
     }
