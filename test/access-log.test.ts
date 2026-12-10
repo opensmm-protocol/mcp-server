@@ -274,7 +274,8 @@ describe("access log: one JSON line per request", () => {
     assert.equal(String(entry.clientName).length, 200);
   });
 
-  it("lists every method and tool of a JSON-RPC batch", async () => {    const from = node.lines.length;
+  it("lists every method and tool of a JSON-RPC batch", async () => {
+    const from = node.lines.length;
     await fetch(`${node.baseUrl}/mcp`, {
       method: "POST",
       headers: {
