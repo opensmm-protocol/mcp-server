@@ -10,7 +10,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import type { OpenSmmCore } from "../../../core/core.ts";
 import { OpenSmmError } from "../../../core/errors.ts";
 import { VERSION } from "../../../version.ts";
-import { beginAccessLog } from "../access-log.ts";
+import { beginAccessLog, recordRpc } from "../access-log.ts";
 import { maxBodyBytesFromEnv, readBodyLimited } from "../body.ts";
 import { createRateLimiterFromEnv, type PerIpRateLimiter } from "../rate-limit.ts";
 import { createMcpServer } from "./server.ts";
@@ -35,7 +35,7 @@ export function createMcpHttpHandler(
   const maxBodyBytes = maxBodyBytesFromEnv();
   const rateLimiter = options.rateLimiter ?? createRateLimiterFromEnv();
   return async (req, res) => {
-    beginAccessLog(req, res);
+    const accessLog = beginAccessLog(req, res);
     res.setHeader("access-control-allow-origin", "*");
     res.setHeader("access-control-allow-methods", "POST, OPTIONS");
     res.setHeader("access-control-allow-headers", MCP_CORS_HEADERS);
@@ -86,6 +86,9 @@ export function createMcpHttpHandler(
     }
 
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+    // The metric counts one line per tools/call; the body's method and tool
+    // name are the only parts of it that reach the log.
+    recordRpc(accessLog, body);
     const server = createMcpServer(core);
     res.on("close", () => {
       void transport.close();
