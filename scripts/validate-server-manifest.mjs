@@ -9,8 +9,8 @@
  *   - every `packages[]` entry has a non-empty `identifier`;
  *   - an `mcpb` package is an https GitHub release asset URL containing "mcp",
  *     without `registryBaseUrl`;
- *   - `remotes` is absent or empty (the entry is package-only until a public
- *     remote endpoint exists);
+ *   - `remotes` is absent or lists exactly the public demo node (one
+ *     `streamable-http` entry with the demo HTTPS URL);
  *   - `title` and `description` stay within the registry limit of 100 chars.
  *
  * The repository `server.json` must also be exactly one stdio `mcpb` package
@@ -28,6 +28,8 @@ import { fileURLToPath } from "node:url";
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import { bundleName } from "./build-mcpb.mjs";
+
+const DEMO_REMOTE_URL = "https://opensmm.213-165-61-52.sslip.io/mcp";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -142,10 +144,15 @@ export function validateManifest(manifestPath = DEFAULT_MANIFEST_PATH) {
   if (manifest?.remotes !== undefined) {
     if (!Array.isArray(manifest.remotes)) {
       errors.push("/remotes must be an array when present");
-    } else if (manifest.remotes.length > 0) {
-      errors.push(
-        "/remotes must be absent or empty: the registry entry is package-only until a public remote endpoint exists",
-      );
+    } else if (
+      manifest.remotes.length > 0 &&
+      !(
+        manifest.remotes.length === 1 &&
+        manifest.remotes[0]?.type === "streamable-http" &&
+        manifest.remotes[0]?.url === DEMO_REMOTE_URL
+      )
+    ) {
+      errors.push(`/remotes must be absent or exactly one streamable-http entry for ${DEMO_REMOTE_URL}`);
     }
   }
 

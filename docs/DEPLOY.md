@@ -256,10 +256,11 @@ REST is available on the same host under `/v0`.
 
 The project is listed in the official MCP Registry as
 `io.github.opensmm-protocol/mcp-server`. The entry points to an `.mcpb` bundle
-(MCP over stdio, mock catalog), not to a running node: OpenSMM hosts no public
-MCP endpoint of its own. A node an operator exposes like this is theirs to
-publish under their own name — schema `2025-12-11` describes it under `remotes`
-with the node's public `/mcp` URL. Details: [`REGISTRY.md`](./REGISTRY.md).
+(MCP over stdio, mock catalog) and, under `remotes`, to the OpenSMM public
+test sandbox `https://opensmm.213-165-61-52.sslip.io/mcp` (mock catalog, no real orders, request IPs are logged). A
+node an operator exposes like this is theirs to publish under their own name —
+schema `2025-12-11` describes it under `remotes` with the node's public `/mcp`
+URL. Details: [`REGISTRY.md`](./REGISTRY.md).
 
 ## Environment
 

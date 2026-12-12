@@ -10,8 +10,9 @@ OpenSMM is listed in the official MCP Registry.
 | Manifest | [`server.json`](../server.json), schema `2025-12-11` |
 
 The bundle is the MCP server on the **mock catalog**: no real services, orders
-or payments. It needs Node.js ≥ 22.18 and no keys. The entry has no npm package,
-no container image and no `remotes`. To run a node (REST and MCP over HTTP), see
+or payments. It needs Node.js ≥ 22.18 and no keys. The entry has no npm package
+and no container image. Its `remotes` lists one `streamable-http` entry, the
+public test sandbox `https://opensmm.213-165-61-52.sslip.io/mcp` (mock catalog, no real orders, request IPs are logged). To run a node (REST and MCP over HTTP), see
 [Run a node from source in 5 minutes](../README.md#run-a-node-from-source-in-5-minutes).
 
 ## Download and check the SHA-256
@@ -29,8 +30,8 @@ curl -fLO "$url"
 echo "$sha  $(basename "$url")" | sha256sum -c -   # <file name>: OK
 ```
 
-Do not use a file that fails the check. Version 0.1.8 is at
-<https://github.com/opensmm-protocol/mcp-server/releases/download/v0.1.8/opensmm-mcp-server-0.1.8.mcpb>.
+Do not use a file that fails the check. Version 0.1.9 is at
+<https://github.com/opensmm-protocol/mcp-server/releases/download/v0.1.9/opensmm-mcp-server-0.1.9.mcpb>.
 
 To install the checked file, see
 [Install the MCP bundle](../README.md#install-the-mcp-bundle-mcpb).
