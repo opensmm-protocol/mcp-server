@@ -3,7 +3,7 @@
   "name": "io.github.opensmm-protocol/mcp-server",
   "title": "OpenSMM — SMM MCP server for social media growth",
   "description": "SMM MCP server: social media growth, Instagram growth, Telegram views, follower purchase.",
-  "version": "0.1.0",
+  "version": "0.1.9",
   "websiteUrl": "https://opensmm.dev",
   "repository": {
     "url": "https://github.com/opensmm-protocol/mcp-server",
@@ -12,7 +12,7 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/opensmm-protocol/mcp-server/releases/download/v0.1.0/opensmm-mcp-server-0.1.0.mcpb",
+      "identifier": "https://github.com/opensmm-protocol/mcp-server/releases/download/v0.1.9/opensmm-mcp-server-0.1.9.mcpb",
       "transport": {
         "type": "stdio"
       }

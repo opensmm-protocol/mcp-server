@@ -78,8 +78,8 @@ describe("registry manifest validator", () => {
     assert.match(repositoryManifestErrors(manifest, manifest.version).join("\n"), /fileSha256 must be absent/);
   });
 
-  it("rejects a manifest that declares remotes", () => {
-    assertRejected("broken-remotes.json", "/remotes must be absent or empty");
+  it("rejects a manifest that declares a remote other than the demo node", () => {
+    assertRejected("broken-remotes.json", "/remotes must be absent or exactly one streamable-http entry");
   });
 
   it("declares the registry name in package.json mcpName", () => {

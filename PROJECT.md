@@ -45,7 +45,7 @@ protocol.
   Registry; first version 0.1.8, `active` since 2026-11-27.
 - Package: `.mcpb` bundle attached to the GitHub Release `v0.1.8` (MCP over
   stdio, mock catalog, Node.js >= 22.18, no keys). No npm package, no public
-  image, no public remote.
+  image. `remotes` names the public test sandbox `https://opensmm.213-165-61-52.sslip.io/mcp` (mock catalog, no real orders, request IPs are logged) from 0.1.9.
 - Publication and verification: [`docs/REGISTRY.md`](./docs/REGISTRY.md).
 
 ## Roadmap

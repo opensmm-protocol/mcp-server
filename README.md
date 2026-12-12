@@ -9,6 +9,8 @@
 **Status: `0.1.1` — first public release. The spec and reference gateway are
 feature-complete for v0 and covered by tests.**
 
+**Try it now:** a public test sandbox runs at `https://opensmm.213-165-61-52.sslip.io/mcp` (Streamable HTTP; mock catalog, no real orders or payments; request IPs are logged; REST `/v0` on the same host).
+
 **Run a node:** [`docs/NODES.md`](./docs/NODES.md) (node checks, public URL) ·
 [`docs/DEPLOY.md`](./docs/DEPLOY.md) (Docker, TLS, state).
 **For AI agents:** start with [`llms.txt`](./llms.txt), then the
@@ -446,10 +448,10 @@ Four entry points, all of them lead to the same server code:
 
 The bundle is the MCP server over stdio on the **mock catalog**: no real
 services, orders or payments. It needs Node.js ≥ 22.18, and no clone or keys.
-Download version 0.1.8 from the GitHub Release:
+Download version 0.1.9 from the GitHub Release:
 
 ```bash
-curl -fLO https://github.com/opensmm-protocol/mcp-server/releases/download/v0.1.8/opensmm-mcp-server-0.1.8.mcpb
+curl -fLO https://github.com/opensmm-protocol/mcp-server/releases/download/v0.1.9/opensmm-mcp-server-0.1.9.mcpb
 ```
 
 Open the file in an MCP client that installs `.mcpb` bundles, such as Claude
